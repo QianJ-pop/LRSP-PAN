@@ -1,0 +1,100 @@
+data_path: PaviaU_X4.npz
+output_dir: outputs_PaviaU_X4
+scale_factor: 4
+visible_band_indices: [0,1,2,3,4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64]
+use_data_parallel: True
+stage3_upsample_mode: bilinear
+# HS-to-PAN model:
+#   P_core = sum_b w_b * X_b
+#   P_hat  = gain * P_core + bias
+hs_to_pan_model: sapdnet
+sapd_hidden: 64
+sapd_num_stages: 2
+sapd_scb_per_stage: 2
+sapd_num_heads: 4
+sapd_dropout: 0.0
+sapd_chunk_pixels: 1024
+sapd_affine_prior: true
+lambda_sapd_laplacian: 1.0
+
+# SAPD memory controls for Stage 3.
+sapd_stage3_gradient_checkpointing: true
+sapd_stage3_chunk_pixels: 512
+
+
+hs_to_pan_lr: 1e-3
+hs_to_pan_epochs: 2500
+hs_to_pan_batch_size: 4
+hs_to_pan_num_workers: 0
+hs_to_pan_pin_memory: false
+hs_to_pan_print_every: 100
+
+# Initial affine calibration.
+hs_to_pan_init_gain: 1.00031686
+hs_to_pan_init_bias: -0.00011088
+hs_to_pan_learn_gain: true
+hs_to_pan_learn_bias: true
+
+# The affine model learns gain and bias directly.
+hs_to_pan_output_activation: none
+
+# PAN preprocessing used by Stage 3.
+hs_to_pan_pan_preprocess: lowpass
+hs_to_pan_pan_preprocess_sigma: 1.0e-05
+
+# Loss weights
+# SAPD uses the Laplacian constraint above.
+lambda_hs2pan_grad: 0.0
+
+lambda_hs2pan_smooth: 0.01
+
+# Positive weight discourages a collapsed spectral response.
+lambda_hs2pan_entropy: 0.001
+
+# Compatibility fields for older checkpoints.
+hs_to_pan_hidden: 512
+hs_to_pan_depth: 6
+hs_to_pan_use_sigmoid: false
+lambda_hs2pan_range: 0.0
+# diffusion
+diffusion_timesteps: 1000
+diffusion_epochs: 1000
+diffusion_batch_size: 1024
+diffusion_lr: 4e-4
+use_heteroscedastic_noise: true
+condition_on_sigma: true
+lambda_x0: 0.05
+lambda_diff_grad: 0.02
+lambda_sam: 0.01
+
+# reliability
+edge_sigmas: [1,2,4]
+edge_weights: [0.3,0.5,0.2]
+edge_cont_kernel: 5
+struct_gamma: 0.5
+
+# Stage 3
+stage3_per_sample: true
+stage3_iters: 3000
+stage3_lr: 9e-3
+
+# PAN_raw guides structure; PAN_pre constrains low-frequency radiometry.
+stage3_pan_low_sigma: 0.0
+stage3_res_high_sigma: 1.0
+
+lambda_lr: 0.7
+lambda_pan_low: 0.3
+lambda_edge_high: 0.1
+lambda_corr_high: 0.0
+lambda_res: 0.1
+lambda_diff: 0.01
+lambda_spec: 0.0
+
+# Optional L1 term on PAN_pre.
+lambda_pan: 0.0
+diff_t_min: 10
+diff_t_max: 100
+diff_n_pixels: 16000
+diff_chunk_size: 8000
+save_every: 100
+rgb_bands: [55,25,7]

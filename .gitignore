@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.idea/
+.vscode/
+tmp/
+*.log
+outputs*/
+*.pth
+*.npy
+*.npz
+.DS_Store
+Thumbs.db
+
+# Local manuscript correspondence
+*.docx

@@ -1,0 +1,27 @@
+name: hs_pan_toolbox_environment
+
+channels:
+  - pytorch
+  - nvidia
+  - conda-forge
+  - defaults
+
+dependencies:
+  # Runtime
+  - python=3.10.18
+
+  # Deep learning and CUDA
+  - pytorch=2.5.1
+  - torchvision=0.20.1
+  - pytorch-cuda=11.8
+
+  # Numerical computing and interpolation
+  - numpy=2.2.6
+  - scipy=1.15.2
+
+  # Configuration and experiment outputs
+  - pyyaml=6.0.2
+  - matplotlib=3.10.5
+
+  # SSIM evaluation used when HR reference data are available
+  - scikit-image=0.25.2
